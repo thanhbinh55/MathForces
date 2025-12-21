@@ -248,8 +248,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📧 Contact
 
-Project Link: [https://github.com/your-username/mathforces](https://github.com/your-username/mathforces)
+Project Link: [https://github.com/thanhbinh55/mathforces](https://github.com/thanbinh55/mathforces)
 
 ---
 
 Made with ❤️ in Vietnam
+
