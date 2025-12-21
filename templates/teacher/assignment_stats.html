@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Thống kê - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <h1 style="margin-bottom: 2rem;">Thống kê - {{ assignment.title }}</h1>
+    
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Bài tập</th>
+                <th>Tỷ lệ đúng (%)</th>
+                <th>Điểm TB</th>
+                <th>Điểm trung vị</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in stats %}
+            <tr>
+                <td>{{ stat.problem.title }}</td>
+                <td>{{ stat.accuracy|floatformat:1 }}%</td>
+                <td>{{ stat.avg_score|floatformat:1 }}</td>
+                <td>{{ stat.median_score|floatformat:1 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: var(--color-text-tertiary);">Chưa có dữ liệu</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

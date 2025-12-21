@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tạo gói luyện thi{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 2rem auto;">
+    <h1 style="margin-bottom: 2rem;">Tạo gói luyện thi</h1>
+    
+    <form method="post" class="card">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label class="form-label" for="title">Tên gói</label>
+            <input type="text" id="title" name="title" class="form-input" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="topic">Chủ đề</label>
+            <input type="text" id="topic" name="topic" class="form-input" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="price">Giá (VNĐ)</label>
+            <input type="number" id="price" name="price" class="form-input" min="0" step="1000" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="description">Mô tả</label>
+            <textarea id="description" name="description" class="form-textarea" required></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="teacher_info">Thông tin giáo viên</label>
+            <textarea id="teacher_info" name="teacher_info" class="form-textarea"></textarea>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn">Tạo gói</button>
+            <a href="{% url 'teacher_dashboard' %}" class="btn btn-secondary">Hủy</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

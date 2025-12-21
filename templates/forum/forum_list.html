@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Thảo luận - MathForces{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Diễn đàn thảo luận</h1>
+        {% if user.is_authenticated %}
+        <a href="{% url 'create_forum_post' %}" class="btn">Tạo bài viết</a>
+        {% endif %}
+    </div>
+    
+    {% for post in posts %}
+    <div class="card" style="margin-bottom: 1.5rem;" id="post-{{ post.id }}">
+        <h3 style="margin-bottom: 0.5rem;">
+            <a href="{% url 'forum_detail' post.id %}" style="color: var(--color-accent); text-decoration: none;">
+                {{ post.title }}
+            </a>
+        </h3>
+        <p style="color: var(--color-text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
+            Bởi <a href="{% url 'user_profile' post.user.id %}" class="ranking-{{ post.user.ranking }}" style="text-decoration: none; font-weight: 600;">{{ post.user.username }}</a> • {{ post.created_at|date:"d/m/Y H:i" }}
+        </p>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <button class="upvote-btn {% if user in post.upvoted_by.all %}active{% endif %}" 
+                    onclick="upvotePost({{ post.id }})">
+                ▲ <span class="upvote-count">{{ post.upvotes }}</span>
+            </button>
+            <span style="color: var(--color-text-secondary); font-size: 0.9rem;">
+                {{ post.comments.count }} bình luận
+            </span>
+        </div>
+    </div>
+    {% empty %}
+    <div class="card">
+        <p style="text-align: center; color: var(--color-text-tertiary); padding: 2rem;">
+            Chưa có bài viết nào
+        </p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

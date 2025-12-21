@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bảng xếp hạng - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'assignment_detail_teacher' assignment.id %}" style="color: var(--color-text-secondary); text-decoration: none;">
+            ← Quay lại nhiệm vụ
+        </a>
+    </div>
+    
+    <div class="card">
+        <h1 style="margin-bottom: 0.5rem;">Bảng xếp hạng</h1>
+        <p style="color: var(--color-text-secondary); margin-bottom: 2rem;">
+            {{ assignment.title }} • {{ assignment.class_obj.name }}
+        </p>
+        
+        <div style="overflow-x: auto;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 80px; text-align: center;">Hạng</th>
+                        <th>Học sinh</th>
+                        {% for ap in assignment_problems %}
+                        <th style="text-align: center; min-width: 80px;">
+                            <a href="{% url 'problem_detail' ap.problem.id %}" style="color: var(--color-text-primary); text-decoration: none;">
+                                #{{ ap.order|add:1 }}
+                            </a>
+                        </th>
+                        {% endfor %}
+                        <th style="text-align: center; font-weight: 700; background: var(--color-bg-tertiary);">Tổng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in leaderboard %}
+                    <tr {% if entry.user == request.user %}style="background: var(--color-bg-secondary);"{% endif %}>
+                        <td style="text-align: center; font-weight: 700;">
+                            {% if entry.rank == 1 %}
+                                <span style="font-size: 1.5rem;">🥇</span>
+                            {% elif entry.rank == 2 %}
+                                <span style="font-size: 1.5rem;">🥈</span>
+                            {% elif entry.rank == 3 %}
+                                <span style="font-size: 1.5rem;">🥉</span>
+                            {% else %}
+                                {{ entry.rank }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'user_profile' entry.user.id %}" class="ranking-{{ entry.user.ranking }}" style="text-decoration: none; font-weight: 600;">
+                                {{ entry.user.username }}
+                            </a>
+                            {% if entry.user == request.user %}
+                                <span style="color: var(--color-accent); margin-left: 0.5rem;">(Bạn)</span>
+                            {% endif %}
+                        </td>
+                        {% for score in entry.scores %}
+                        <td style="text-align: center;">
+                            <span style="{% if score >= 80 %}color: var(--color-easy); font-weight: 600;{% elif score > 0 %}color: var(--color-text-secondary);{% else %}color: var(--color-text-tertiary);{% endif %}">
+                                {{ score }}
+                            </span>
+                        </td>
+                        {% endfor %}
+                        <td style="text-align: center; font-weight: 700; background: var(--color-bg-tertiary); font-size: 1.1rem;">
+                            <span style="color: var(--color-accent);">{{ entry.total_score }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: 0.9rem;">
+            <p>📊 Tổng số học sinh: {{ leaderboard|length }}</p>
+            <p>📝 Số bài tập: {{ assignment_problems|length }}</p>
+            <p>💯 Điểm tối đa: {{ assignment_problems|length|add:"00" }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

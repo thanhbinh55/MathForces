@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ package.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 2rem auto;">
+    <div class="card">
+        <h1 style="margin-bottom: 1rem;">{{ package.title }}</h1>
+        
+        <div style="margin: 1.5rem 0;">
+            <span class="badge" style="background-color: var(--color-bg-tertiary); color: var(--color-text-secondary);">
+                {{ package.topic }}
+            </span>
+        </div>
+        
+        <div style="font-size: 2rem; font-weight: 700; color: var(--color-accent); margin: 1.5rem 0;">
+            {{ package.price|floatformat:0 }}₫
+        </div>
+        
+        <div style="margin: 2rem 0; padding: 1.5rem; background-color: var(--color-bg-tertiary); border-radius: var(--radius-md);">
+            <h3 style="margin-bottom: 0.5rem;">Giáo viên</h3>
+            <p style="font-weight: 600; color: var(--color-accent); margin-bottom: 0.5rem;">{{ package.teacher.username }}</p>
+            <p style="color: var(--color-text-secondary);">{{ package.teacher_info|default:"Chưa có thông tin" }}</p>
+        </div>
+        
+        <h3 style="margin: 2rem 0 1rem 0;">Mô tả</h3>
+        <div style="line-height: 1.8;">{{ package.description|linebreaks }}</div>
+        
+        {% if user.is_authenticated and user.user_type == 'student' %}
+        <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--color-border);">
+            {% if is_registered %}
+            <p style="color: var(--color-easy); font-weight: 600;">✓ Bạn đã đăng ký gói này</p>
+            {% else %}
+            <form method="post" action="{% url 'register_package' package.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn">Đăng ký ngay</button>
+                <p style="color: var(--color-text-secondary); margin-top: 1rem; font-size: 0.9rem;">
+                    * Sau khi đăng ký, bạn sẽ nhận được mã QR để thanh toán
+                </p>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

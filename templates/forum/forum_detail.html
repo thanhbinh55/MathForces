@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ post.title }} - MathForces{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div class="card" style="margin-bottom: 2rem;" id="post-{{ post.id }}">
+        <h1 style="margin-bottom: 1rem;">{{ post.title }}</h1>
+        <p style="color: var(--color-text-secondary); font-size: 0.9rem; margin-bottom: 2rem;">
+            Bởi <a href="{% url 'user_profile' post.user.id %}" class="ranking-{{ post.user.ranking }}" style="text-decoration: none; font-weight: 600;">{{ post.user.username }}</a> • {{ post.created_at|date:"d/m/Y H:i" }}
+        </p>
+        
+        <div class="markdown-preview" style="border: none; padding: 0;">
+            {{ post.content|linebreaks }}
+        </div>
+        
+        <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border);">
+            <button class="upvote-btn {% if user in post.upvoted_by.all %}active{% endif %}" 
+                    onclick="upvotePost({{ post.id }})">
+                ▲ <span class="upvote-count">{{ post.upvotes }}</span> Upvotes
+            </button>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2 style="margin-bottom: 1.5rem;">Bình luận</h2>
+        
+        {% if user.is_authenticated %}
+        <div style="margin-bottom: 2rem;">
+            <textarea id="comment-input" class="form-textarea" placeholder="Viết bình luận..."></textarea>
+            <button class="btn mt-1" onclick="addForumComment({{ post.id }})">Gửi</button>
+        </div>
+        {% endif %}
+        
+        {% for comment in comments %}
+        <div class="comment">
+            <div class="comment-header">
+                <a href="{% url 'user_profile' comment.user.id %}" class="ranking-{{ comment.user.ranking }}" style="text-decoration: none; font-weight: 600;">{{ comment.user.username }}</a>
+                <span class="comment-meta">{{ comment.created_at|date:"d/m/Y H:i" }}</span>
+            </div>
+            <div class="comment-content">{{ comment.content }}</div>
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: var(--color-text-tertiary); padding: 2rem;">Chưa có bình luận nào</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function addForumComment(postId) {
+    const content = document.getElementById('comment-input').value;
+    if (!content.trim()) return;
+    
+    fetch(`/forum/${postId}/comment/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `content=${encodeURIComponent(content)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

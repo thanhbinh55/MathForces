@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MathForces{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <!-- KaTeX for Math Formulas -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+    <!-- Prevent theme flash -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    
+    <nav class="navbar">
+        <div class="container navbar-content">
+            <a href="{% url 'home' %}" class="navbar-brand">MATHFORCES</a>
+            
+            
+            <div class="navbar-actions">
+                <ul class="navbar-menu">
+                    {% if user.is_authenticated %}
+                        {% if user.user_type == 'student' %}
+                            <li><a href="{% url 'practice_list' %}">Luyện tập</a></li>
+                            <li><a href="{% url 'contest_list' %}">Thi đấu</a></li>
+                            <li><a href="{% url 'student_assignments' %}">Nhiệm vụ</a></li>
+                            <li><a href="{% url 'forum_list' %}">Thảo luận</a></li>
+                            <li><a href="{% url 'package_list' %}">Gói cao cấp</a></li>
+                            <li><a href="{% url 'user_profile' user.id %}">{{ user.username }}</a></li>
+                        {% elif user.user_type == 'teacher' %}
+                            <li><a href="{% url 'teacher_dashboard' %}">Dashboard</a></li>
+                            <li><a href="{% url 'teacher_classes' %}">Lớp học</a></li>
+                            <li><a href="{% url 'teacher_revenue' %}">Doanh thu</a></li>
+                            <li><a href="#">{{ user.username }}</a></li>
+                        {% endif %}
+                        <li><a href="{% url 'logout' %}">Đăng xuất</a></li>
+                    {% else %}
+                        <li><a href="{% url 'student_login' %}">Đăng nhập (HS)</a></li>
+                        <li><a href="{% url 'teacher_login' %}">Đăng nhập (GV)</a></li>
+                    {% endif %}
+                </ul>
+                <button id="theme-toggle" class="theme-toggle" onclick="toggleTheme()" title="Chuyển sang chế độ sáng">☀️</button>
+            </div>
+        </div>
+    </nav>
+    
+    <main class="container">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message message-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% block content %}
+        {% endblock %}
+    </main>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 MathForces. Hệ thống học tập và thi đấu Toán Học.</p>
+        </div>
+    </footer>
+    
+    
+    <!-- KaTeX for Math Formulas -->
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

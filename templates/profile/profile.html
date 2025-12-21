@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile_user.username }} - Profile{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div class="card" style="margin-bottom: 2rem;">
+        <div style="text-align: center;">
+            <h1 style="margin-bottom: 0.5rem;">{{ profile_user.username }}</h1>
+            <p style="color: var(--color-text-secondary); margin-bottom: 0.5rem;">{{ profile_user.school }}</p>
+            {% if profile_user.grade %}
+            <p style="color: var(--color-text-secondary); margin-bottom: 0.5rem;">{{ profile_user.grade }}</p>
+            {% endif %}
+            <p style="color: var(--color-text-tertiary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+                <strong>ID:</strong> {{ profile_user.id }}
+            </p>
+            
+            <div style="margin: 2rem 0;">
+                <div style="font-size: 3rem; font-weight: 700; color: var(--color-accent); margin-bottom: 0.5rem;">
+                    {{ profile_user.rating }}
+                </div>
+                <div class="ranking-{{ profile_user.ranking }}" style="font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">
+                    {{ profile_user.get_ranking_display }}
+                </div>
+            </div>
+            
+            <div class="stats-grid" style="margin-top: 2rem;">
+                <div class="stat-card">
+                    <div class="stat-value">{{ problems_solved }}</div>
+                    <div class="stat-label">Bài đã giải</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ contests_participated }}</div>
+                    <div class="stat-label">Cuộc thi</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ profile_user.contribution_points }}</div>
+                    <div class="stat-label">Đóng góp</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2 style="margin-bottom: 1.5rem;">Lịch sử Rating</h2>
+        <canvas id="rating-chart" width="400" height="200"></canvas>
+    </div>
+</div>
+
+<script>
+fetch('/profile/{{ profile_user.id }}/rating-history/')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('rating-chart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Rating',
+                    data: data.ratings,
+                    borderColor: 'rgb(44, 44, 44)',
+                    backgroundColor: 'rgba(44, 44, 44, 0.1)',
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

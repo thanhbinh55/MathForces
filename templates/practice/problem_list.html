@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Luyện tập - MathForces{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <h1 style="margin-bottom: 2rem;">Kho bài tập</h1>
+    
+    <div class="filters">
+        <div class="search-box">
+            <input type="text" class="form-input" placeholder="Tìm kiếm bài tập..." id="search-input" 
+                   value="{{ search_query|default:'' }}" onchange="applyFilters()">
+        </div>
+        
+        <select class="form-select" id="grade-filter" onchange="applyFilters()">
+            <option value="">Tất cả lớp</option>
+            {% for grade in grades %}
+            <option value="{{ grade }}" {% if current_grade == grade %}selected{% endif %}>{{ grade }}</option>
+            {% endfor %}
+        </select>
+        
+        <select class="form-select" id="difficulty-filter" onchange="applyFilters()">
+            <option value="">Tất cả độ khó</option>
+            <option value="easy" {% if current_difficulty == 'easy' %}selected{% endif %}>Dễ</option>
+            <option value="medium" {% if current_difficulty == 'medium' %}selected{% endif %}>Trung bình</option>
+            <option value="hard" {% if current_difficulty == 'hard' %}selected{% endif %}>Khó</option>
+        </select>
+        
+        <select class="form-select" id="topic-filter" onchange="applyFilters()">
+            <option value="">Tất cả chủ đề</option>
+            {% for topic in topics %}
+            <option value="{{ topic }}" {% if current_topic == topic %}selected{% endif %}>{{ topic }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="card-grid">
+        {% for problem in problems %}
+        <div class="card">
+            <h3 style="margin-bottom: 0.5rem;">
+                <a href="{% url 'problem_detail' problem.id %}" style="color: var(--color-accent); text-decoration: none;">
+                    {{ problem.title }}
+                </a>
+            </h3>
+            
+            <div style="display: flex; gap: 0.5rem; margin: 1rem 0;">
+                <span class="badge badge-{{ problem.difficulty }}">{{ problem.get_difficulty_display }}</span>
+                <span class="badge" style="background-color: var(--color-bg-tertiary); color: var(--color-text-secondary);">
+                    {{ problem.topic }}
+                </span>
+                <span class="badge" style="background-color: var(--color-bg-tertiary); color: var(--color-text-secondary);">
+                    {{ problem.grade }}
+                </span>
+            </div>
+            
+            <div style="color: var(--color-text-secondary); font-size: 0.9rem;">
+                Tỷ lệ giải: <strong>{{ problem.solve_rate }}%</strong>
+            </div>
+        </div>
+        {% empty %}
+        <p style="grid-column: 1/-1; text-align: center; color: var(--color-text-tertiary); padding: 3rem;">
+            Không tìm thấy bài tập nào
+        </p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function applyFilters() {
+    const search = document.getElementById('search-input').value;
+    const grade = document.getElementById('grade-filter').value;
+    const difficulty = document.getElementById('difficulty-filter').value;
+    const topic = document.getElementById('topic-filter').value;
+    
+    let url = '{% url "practice_list" %}?';
+    if (search) url += `search=${encodeURIComponent(search)}&`;
+    if (grade) url += `grade=${encodeURIComponent(grade)}&`;
+    if (difficulty) url += `difficulty=${difficulty}&`;
+    if (topic) url += `topic=${encodeURIComponent(topic)}&`;
+    
+    window.location.href = url;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chỉnh sửa - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 2rem auto;">
+    <h1 style="margin-bottom: 2rem;">Chỉnh sửa nhiệm vụ</h1>
+    
+    <form method="post" class="card">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label class="form-label" for="title">Tên nhiệm vụ</label>
+            <input type="text" id="title" name="title" class="form-input" value="{{ assignment.title }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="description">Mô tả</label>
+            <textarea id="description" name="description" class="form-textarea">{{ assignment.description }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="deadline">Hạn chót</label>
+            <input type="datetime-local" id="deadline" name="deadline" class="form-input" value="{{ assignment.deadline|date:'Y-m-d\TH:i' }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Chọn bài tập</label>
+            
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                <select id="grade-filter" class="form-select" style="flex: 1;">
+                    <option value="">Tất cả khối</option>
+                    {% for grade in grades %}
+                    <option value="{{ grade }}">{{ grade }}</option>
+                    {% endfor %}
+                </select>
+                
+                <select id="topic-filter" class="form-select" style="flex: 1;">
+                    <option value="">Tất cả chủ đề</option>
+                    {% for topic in topics %}
+                    <option value="{{ topic }}">{{ topic }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div id="problems-list" style="max-height: 400px; overflow-y: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 1rem;">
+                {% for problem in all_problems %}
+                <label style="display: flex; align-items: center; padding: 0.5rem; cursor: pointer; border-radius: var(--radius-sm);" class="problem-item" data-grade="{{ problem.grade }}" data-topic="{{ problem.topic }}">
+                    <input type="checkbox" name="problem_ids" value="{{ problem.id }}" {% if problem in current_problems %}checked{% endif %} style="margin-right: 0.75rem;">
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600;">{{ problem.title }}</div>
+                        <div style="font-size: 0.85rem; color: var(--color-text-secondary);">
+                            <span class="badge badge-{{ problem.difficulty }}" style="margin-right: 0.5rem;">{{ problem.get_difficulty_display }}</span>
+                            {{ problem.topic }} • {{ problem.grade }}
+                        </div>
+                    </div>
+                </label>
+                {% endfor %}
+            </div>
+            
+            <p style="color: var(--color-text-secondary); font-size: 0.9rem; margin-top: 0.5rem;">
+                Đã chọn: <span id="selectedCount">{{ current_problems.count }}</span> bài
+            </p>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn">Lưu thay đổi</button>
+            <a href="{% url 'assignment_detail_teacher' assignment.id %}" class="btn btn-secondary">Hủy</a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Update selected count
+function updateSelectedCount() {
+    const count = document.querySelectorAll('input[name="problem_ids"]:checked').length;
+    document.getElementById('selectedCount').textContent = count;
+}
+
+document.querySelectorAll('input[name="problem_ids"]').forEach(checkbox => {
+    checkbox.addEventListener('change', updateSelectedCount);
+});
+
+// Filter problems
+const gradeFilter = document.getElementById('grade-filter');
+const topicFilter = document.getElementById('topic-filter');
+const problemItems = document.querySelectorAll('.problem-item');
+
+function filterProblems() {
+    const selectedGrade = gradeFilter.value;
+    const selectedTopic = topicFilter.value;
+    
+    problemItems.forEach(item => {
+        const grade = item.getAttribute('data-grade');
+        const topic = item.getAttribute('data-topic');
+        
+        const gradeMatch = !selectedGrade || grade === selectedGrade;
+        const topicMatch = !selectedTopic || topic === selectedTopic;
+        
+        if (gradeMatch && topicMatch) {
+            item.style.display = 'flex';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+gradeFilter.addEventListener('change', filterProblems);
+topicFilter.addEventListener('change', filterProblems);
+</script>
+{% endblock %}

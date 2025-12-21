@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nhiệm Vụ{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <h1 style="margin-bottom: 2rem; color: #00d4ff;">
+        📚 Nhiệm Vụ Của Tôi
+    </h1>
+    
+    {% if not assignment_data %}
+    <div class="card" style="text-align: center; padding: 3rem;">
+        <p style="color: var(--color-text-secondary); font-size: 1.1rem;">
+            Bạn chưa có nhiệm vụ nào. Tham gia lớp học để nhận nhiệm vụ từ giáo viên.
+        </p>
+    </div>
+    {% else %}
+    <div class="card-grid">
+        {% for data in assignment_data %}
+        <div class="card" style="position: relative;">
+            <!-- Status Badge -->
+            <div style="position: absolute; top: 1rem; right: 1rem;">
+                {% if data.status == 'completed' %}
+                <span class="badge" style="background: rgba(6, 255, 165, 0.2); color: var(--color-neon-green);">
+                    ✓ Hoàn thành
+                </span>
+                {% elif data.status == 'overdue' %}
+                <span class="badge" style="background: rgba(255, 0, 110, 0.2); color: var(--color-neon-pink);">
+                    ⏰ Quá hạn
+                </span>
+                {% elif data.status == 'in_progress' %}
+                <span class="badge" style="background: rgba(255, 190, 11, 0.2); color: var(--color-neon-yellow);">
+                    ⏳ Đang làm
+                </span>
+                {% else %}
+                <span class="badge" style="background: rgba(0, 212, 255, 0.2); color: var(--color-neon-blue);">
+                    📝 Mới
+                </span>
+                {% endif %}
+            </div>
+            
+            <h3 style="margin-bottom: 0.5rem; color: var(--color-text-primary);">
+                {{ data.assignment.title }}
+            </h3>
+            
+            <p style="color: var(--color-text-secondary); margin-bottom: 0.5rem;">
+                Lớp: {{ data.assignment.class_obj.name }}
+            </p>
+            
+            {% if data.assignment.description %}
+            <p style="color: var(--color-text-tertiary); font-size: 0.9rem; margin-bottom: 1rem;">
+                {{ data.assignment.description|truncatewords:20 }}
+            </p>
+            {% endif %}
+            
+            <!-- Progress Bar -->
+            <div style="margin: 1rem 0;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-size: 0.9rem; color: var(--color-text-secondary);">Tiến độ</span>
+                    <span style="font-size: 0.9rem; font-weight: 600; color: var(--color-text-primary);">
+                        {{ data.completed }}/{{ data.total_problems }}
+                    </span>
+                </div>
+                <div style="width: 100%; height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden;">
+                    {% if data.total_problems > 0 %}
+                    <div style="width: {% widthratio data.completed data.total_problems 100 %}%; height: 100%; background: var(--color-neon-blue); transition: width 0.3s ease;"></div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Deadline -->
+            <p style="color: var(--color-text-tertiary); font-size: 0.85rem; margin-bottom: 1rem;">
+                ⏰ Hạn nộp: {{ data.assignment.deadline|date:"d/m/Y H:i" }}
+            </p>
+            
+            <a href="{% url 'assignment_detail_student' data.assignment.id %}" class="btn" style="width: 100%; text-align: center;">
+                Xem chi tiết
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

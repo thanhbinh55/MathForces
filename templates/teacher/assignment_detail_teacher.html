@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ assignment.title }} - Chi tiết{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'class_detail' assignment.class_obj.id %}" style="color: var(--color-text-secondary); text-decoration: none;">
+            ← Quay lại lớp học
+        </a>
+    </div>
+    
+    <div class="card" style="margin-bottom: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.5rem;">
+            <div>
+                <h1 style="margin-bottom: 0.5rem;">{{ assignment.title }}</h1>
+                <p style="color: var(--color-text-secondary);">
+                    Lớp: {{ assignment.class_obj.name }} | Hạn nộp: {{ assignment.deadline|date:"d/m/Y H:i" }}
+                </p>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <a href="{% url 'edit_assignment' assignment.id %}" class="btn btn-secondary">Chỉnh sửa</a>
+                <form method="post" action="{% url 'delete_assignment' assignment.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn" style="background: var(--color-hard);" onclick="return confirm('Bạn có chắc muốn xóa nhiệm vụ này?')">Xóa</button>
+                </form>
+            </div>
+        </div>
+        
+        {% if assignment.description %}
+        <p style="color: var(--color-text-secondary); margin-bottom: 1.5rem;">{{ assignment.description }}</p>
+        {% endif %}
+    </div>
+    
+    <div class="card">
+        <h2 style="margin-bottom: 1.5rem;">Danh sách bài tập</h2>
+        
+        <table class="table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">#</th>
+                    <th>Tên bài</th>
+                    <th style="text-align: center;">Độ khó</th>
+                    <th style="text-align: center;">Chủ đề</th>
+                    <th style="text-align: center;">Hoàn thành</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stat in problem_stats %}
+                <tr>
+                    <td><strong>{{ stat.order|add:1 }}</strong></td>
+                    <td>
+                        <a href="{% url 'problem_detail' stat.problem.id %}" style="color: var(--color-text-primary); text-decoration: none; font-weight: 600;">
+                            {{ stat.problem.title }}
+                        </a>
+                    </td>
+                    <td style="text-align: center;">
+                        <span class="badge badge-{{ stat.problem.difficulty }}">
+                            {{ stat.problem.get_difficulty_display }}
+                        </span>
+                    </td>
+                    <td style="text-align: center; color: var(--color-text-secondary);">
+                        {{ stat.problem.topic }}
+                    </td>
+                    <td style="text-align: center;">
+                        <span style="font-weight: 600; {% if stat.completed == stat.total %}color: var(--color-easy);{% endif %}">
+                            {{ stat.completed }}/{{ stat.total }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--color-text-tertiary);">
+                        Chưa có bài tập nào
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <a href="{% url 'assignment_leaderboard' assignment.id %}" class="btn">Xem bảng xếp hạng</a>
+            <a href="{% url 'assignment_stats' assignment.id %}" class="btn btn-secondary">Xem thống kê chi tiết</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

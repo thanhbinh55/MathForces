@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Thi đấu - MathForces{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <h1 style="margin-bottom: 2rem;">Các cuộc thi</h1>
+    
+    {% if ongoing %}
+    <section style="margin-bottom: 3rem;">
+        <h2 style="margin-bottom: 1.5rem; color: var(--color-hard);">Đang diễn ra</h2>
+        <div class="card-grid">
+            {% for contest in ongoing %}
+            <div class="card">
+                <h3 style="margin-bottom: 0.5rem;">
+                    <a href="{% url 'contest_detail' contest.id %}" style="color: var(--color-accent); text-decoration: none;">
+                        {{ contest.name }}
+                    </a>
+                </h3>
+                <p style="color: var(--color-text-secondary); margin: 0.5rem 0;">{{ contest.grade }}</p>
+                <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--color-text-secondary);">
+                    Kết thúc: {{ contest.end_time|date:"d/m/Y H:i" }}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    
+    {% if upcoming %}
+    <section style="margin-bottom: 3rem;">
+        <h2 style="margin-bottom: 1.5rem; color: var(--color-medium);">Sắp diễn ra</h2>
+        <div class="card-grid">
+            {% for contest in upcoming %}
+            <div class="card">
+                <h3 style="margin-bottom: 0.5rem;">
+                    <a href="{% url 'contest_detail' contest.id %}" style="color: var(--color-accent); text-decoration: none;">
+                        {{ contest.name }}
+                    </a>
+                </h3>
+                <p style="color: var(--color-text-secondary); margin: 0.5rem 0;">{{ contest.grade }}</p>
+                <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--color-text-secondary);">
+                    Bắt đầu: {{ contest.start_time|date:"d/m/Y H:i" }}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    
+    {% if past %}
+    <section>
+        <h2 style="margin-bottom: 1.5rem; color: var(--color-text-secondary);">Đã kết thúc</h2>
+        <div class="card-grid">
+            {% for contest in past %}
+            <div class="card">
+                <h3 style="margin-bottom: 0.5rem;">
+                    <a href="{% url 'contest_detail' contest.id %}" style="color: var(--color-accent); text-decoration: none;">
+                        {{ contest.name }}
+                    </a>
+                </h3>
+                <p style="color: var(--color-text-secondary); margin: 0.5rem 0;">{{ contest.grade }}</p>
+                <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--color-text-tertiary);">
+                    {{ contest.end_time|date:"d/m/Y H:i" }}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

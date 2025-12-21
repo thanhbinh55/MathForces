@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Lớp học của tôi{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1>Lớp học của tôi</h1>
+        <a href="{% url 'create_class' %}" class="btn">Tạo lớp mới</a>
+    </div>
+    
+    <div class="card-grid">
+        {% for class in classes %}
+        <div class="card">
+            <h3 style="margin-bottom: 0.5rem;">
+                <a href="{% url 'class_detail' class.id %}" style="color: var(--color-accent); text-decoration: none;">
+                    {{ class.name }}
+                </a>
+            </h3>
+            <p style="color: var(--color-text-secondary); margin: 0.5rem 0;">{{ class.description|truncatewords:15 }}</p>
+            <p style="color: var(--color-text-secondary); font-size: 0.9rem; margin-top: 1rem;">
+                Số học sinh: <strong>{{ class.students.count }}</strong>
+            </p>
+        </div>
+        {% empty %}
+        <p style="grid-column: 1/-1; text-align: center; color: var(--color-text-tertiary); padding: 3rem;">
+            Chưa có lớp học nào
+        </p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

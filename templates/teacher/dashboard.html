@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <h1 style="margin-bottom: 2rem;">Dashboard Giáo Viên</h1>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ classes.count }}</div>
+            <div class="stat-label">Lớp học</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ packages.count }}</div>
+            <div class="stat-label">Gói luyện thi</div>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 3rem;">
+        <a href="{% url 'teacher_classes' %}" class="card" style="text-decoration: none; color: inherit; text-align: center; padding: 2rem;">
+            <h2>Quản lý lớp học</h2>
+            <p style="color: var(--color-text-secondary); margin-top: 0.5rem;">Xem và quản lý các lớp học của bạn</p>
+        </a>
+        
+        <a href="{% url 'create_assignment' %}" class="card" style="text-decoration: none; color: inherit; text-align: center; padding: 2rem;">
+            <h2>Tạo nhiệm vụ</h2>
+            <p style="color: var(--color-text-secondary); margin-top: 0.5rem;">Giao bài tập cho học sinh</p>
+        </a>
+        
+        <a href="{% url 'create_package' %}" class="card" style="text-decoration: none; color: inherit; text-align: center; padding: 2rem;">
+            <h2>Tạo gói luyện thi</h2>
+            <p style="color: var(--color-text-secondary); margin-top: 0.5rem;">Tạo gói luyện thi cao cấp</p>
+        </a>
+        
+        <a href="{% url 'teacher_revenue' %}" class="card" style="text-decoration: none; color: inherit; text-align: center; padding: 2rem;">
+            <h2>Doanh thu</h2>
+            <p style="color: var(--color-text-secondary); margin-top: 0.5rem;">Xem thống kê doanh thu</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

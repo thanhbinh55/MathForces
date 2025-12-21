@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ contest.name }} - MathForces{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <h1 style="margin-bottom: 1rem;">{{ contest.name }}</h1>
+    <p style="color: var(--color-text-secondary); margin-bottom: 2rem;">{{ contest.description }}</p>
+    
+    <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+        <span class="badge" style="background-color: var(--color-bg-tertiary); color: var(--color-text-secondary);">
+            {{ contest.grade }}
+        </span>
+        <span class="badge" style="background-color: var(--color-accent); color: white;">
+            {{ contest.status|upper }}
+        </span>
+    </div>
+    
+    {% if user.is_authenticated and not is_participant and contest.status != 'past' %}
+    <a href="{% url 'join_contest' contest.id %}" class="btn">Tham gia cuộc thi</a>
+    {% endif %}
+    
+    <div class="card-grid" style="margin-top: 2rem;">
+        <div class="card" style="grid-column: 1/-1;">
+            <h2 style="margin-bottom: 1.5rem;">Danh sách bài tập</h2>
+            {% for cp in contest_problems %}
+            <div style="padding: 1rem; border-bottom: 1px solid var(--color-border);">
+                <h3>
+                    <a href="{% url 'contest_problem_detail' contest.id cp.problem.id %}" 
+                       style="color: var(--color-accent); text-decoration: none;">
+                        {{ forloop.counter }}. {{ cp.problem.title }}
+                    </a>
+                </h3>
+                <span class="badge badge-{{ cp.problem.difficulty }}" style="margin-top: 0.5rem;">
+                    {{ cp.problem.get_difficulty_display }}
+                </span>
+            </div>
+            {% empty %}
+            <p style="text-align: center; color: var(--color-text-tertiary); padding: 2rem;">Chưa có bài tập</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    {% if contest.status != 'upcoming' %}
+    <div class="card" style="margin-top: 2rem;">
+        <h2 style="margin-bottom: 1.5rem;">Bảng xếp hạng</h2>
+        <a href="{% url 'contest_leaderboard' contest.id %}" class="btn">Xem bảng xếp hạng</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ class_obj.name }}{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 style="margin: 0;">{{ class_obj.name }}</h1>
+        <a href="{% url 'class_analytics' class_obj.id %}" class="btn" style="background: linear-gradient(135deg, var(--color-accent), var(--color-accent-dark));">
+            📊 Xem Analytics
+        </a>
+    </div>
+    
+    <div class="card" style="margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 1.5rem;">Học sinh ({{ students.count }})</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tên</th>
+                    <th>Trường</th>
+                    <th>Lớp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ student.id }}</td>
+                    <td>{{ student.username }}</td>
+                    <td>{{ student.school }}</td>
+                    <td>{{ student.grade }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: var(--color-text-tertiary);">Chưa có học sinh</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <form method="post" action="{% url 'add_student_to_class' class_obj.id %}" style="margin-top: 1.5rem;">
+            {% csrf_token %}
+            <div style="display: flex; gap: 1rem;">
+                <input type="number" name="student_id" class="form-input" placeholder="Nhập ID học sinh" required style="flex: 1;">
+                <button type="submit" class="btn">Thêm học sinh</button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="card">
+        <h2 style="margin-bottom: 1.5rem;">Nhiệm vụ ({{ assignments.count }})</h2>
+        {% for assignment in assignments %}
+        <div style="padding: 1rem; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center;">
+            <div style="flex: 1;">
+                <h3>
+                    <a href="{% url 'assignment_detail_teacher' assignment.id %}" style="color: var(--color-accent); text-decoration: none;">
+                        {{ assignment.title }}
+                    </a>
+                </h3>
+                <p style="color: var(--color-text-secondary); font-size: 0.9rem;">
+                    Deadline: {{ assignment.deadline|date:"d/m/Y H:i" }}
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="{% url 'edit_assignment' assignment.id %}" class="btn btn-small btn-secondary">Sửa</a>
+                <form method="post" action="{% url 'delete_assignment' assignment.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-small" style="background: var(--color-hard);" onclick="return confirm('Xóa nhiệm vụ này?')">Xóa</button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: var(--color-text-tertiary); padding: 2rem;">Chưa có nhiệm vụ</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

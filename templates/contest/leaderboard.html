@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bảng xếp hạng - {{ contest.name }}{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <h1 style="margin-bottom: 2rem; color: #00d4ff;">
+        🏆 Bảng xếp hạng - {{ contest.name }}
+    </h1>
+    
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="width: 80px;">Hạng</th>
+                <th>Tên</th>
+                {% for cp in contest_problems %}
+                <th style="text-align: center;">{{ forloop.counter }}</th>
+                {% endfor %}
+                <th style="text-align: center; font-weight: 700;">Tổng</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in leaderboard %}
+            <tr style="{% if entry.rank == 1 %}background: rgba(255, 215, 0, 0.1); border-left: 3px solid var(--color-gold);{% elif entry.rank == 2 %}background: rgba(192, 192, 192, 0.1); border-left: 3px solid var(--color-silver);{% elif entry.rank == 3 %}background: rgba(205, 127, 50, 0.1); border-left: 3px solid var(--color-bronze);{% endif %}">
+                <td>
+                    <strong style="font-size: 1.1rem;">
+                        {% if entry.rank == 1 %}🥇
+                        {% elif entry.rank == 2 %}🥈
+                        {% elif entry.rank == 3 %}🥉
+                        {% else %}#{{ entry.rank }}
+                        {% endif %}
+                    </strong>
+                </td>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        {% if entry.user.ranking == 'challenger' %}
+                            <span style="font-size: 1.2rem;" title="Thách Đấu">💎</span>
+                        {% elif entry.user.ranking == 'master' %}
+                            <span style="font-size: 1.2rem;" title="Cao Thủ">⭐</span>
+                        {% elif entry.user.ranking == 'diamond' %}
+                            <span style="font-size: 1.2rem;" title="Kim Cương">💠</span>
+                        {% elif entry.user.ranking == 'platinum' %}
+                            <span style="font-size: 1.2rem;" title="Bạch Kim">🔷</span>
+                        {% elif entry.user.ranking == 'gold' %}
+                            <span style="font-size: 1.2rem;" title="Vàng">🟡</span>
+                        {% elif entry.user.ranking == 'silver' %}
+                            <span style="font-size: 1.2rem;" title="Bạc">⚪</span>
+                        {% else %}
+                            <span style="font-size: 1.2rem;" title="Đồng">🟤</span>
+                        {% endif %}
+                        <a href="{% url 'user_profile' entry.user.id %}" 
+                           class="ranking-{{ entry.user.ranking }}" 
+                           style="text-decoration: none; font-weight: 600; font-size: 1.05rem;">
+                            {{ entry.user.username }}
+                        </a>
+                    </div>
+                </td>
+                {% for score in entry.scores %}
+                <td style="text-align: center; {% if score >= 80 %}color: var(--color-neon-green);{% elif score >= 50 %}color: var(--color-neon-yellow);{% else %}color: var(--color-text-tertiary);{% endif %}">
+                    {{ score|floatformat:0 }}
+                </td>
+                {% endfor %}
+                <td style="text-align: center; font-weight: 700; font-size: 1.2rem;">
+                    <span style="color: #00d4ff; font-weight: 700;">
+                        {{ entry.total_score|floatformat:0 }}
+                    </span>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="100" style="text-align: center; color: var(--color-text-tertiary);">
+                    Chưa có người tham gia
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

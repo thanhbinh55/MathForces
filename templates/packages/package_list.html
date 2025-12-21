@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gói luyện thi cao cấp{% endblock %}
+
+{% block content %}
+<div style="padding: 2rem 0;">
+    <h1 style="margin-bottom: 2rem;">Gói luyện thi cao cấp</h1>
+    
+    <div class="card-grid">
+        {% for package in packages %}
+        <div class="card">
+            <h3 style="margin-bottom: 0.5rem;">
+                <a href="{% url 'package_detail' package.id %}" style="color: var(--color-accent); text-decoration: none;">
+                    {{ package.title }}
+                </a>
+            </h3>
+            
+            <p style="color: var(--color-text-secondary); margin: 1rem 0; font-size: 0.9rem;">
+                {{ package.description|truncatewords:20 }}
+            </p>
+            
+            <div style="margin: 1rem 0;">
+                <span class="badge" style="background-color: var(--color-bg-tertiary); color: var(--color-text-secondary);">
+                    {{ package.topic }}
+                </span>
+            </div>
+            
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-border);">
+                <div style="font-size: 1.5rem; font-weight: 700; color: var(--color-accent);">
+                    {{ package.price|floatformat:0 }}₫
+                </div>
+                <div style="color: var(--color-text-secondary); font-size: 0.9rem; margin-top: 0.25rem;">
+                    Giáo viên: {{ package.teacher.username }}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="grid-column: 1/-1; text-align: center; color: var(--color-text-tertiary); padding: 3rem;">
+            Chưa có gói luyện thi nào
+        </p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
