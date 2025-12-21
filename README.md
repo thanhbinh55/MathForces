@@ -1,4 +1,4 @@
-# MathForces - AI-Powered Math Learning Platform
+<img width="863" height="813" alt="{E5211769-8BE3-4E7D-ACAB-66871F79B55E}" src="https://github.com/user-attachments/assets/440f1227-5339-4d1a-be58-4ef5bce233eb" /># MathForces - AI-Powered Math Learning Platform
 
 [![Django](https://img.shields.io/badge/Django-6.0-green.svg)](https://www.djangoproject.com/)
 [![Python](https://img.shields.io/badge/Python-3.13-blue.svg)](https://www.python.org/)
@@ -43,7 +43,7 @@ MathForces is a comprehensive Vietnamese mathematics learning platform featuring
 
 1. **Clone repository**
    ```bash
-   git clone https://github.com/your-username/mathforces.git
+   git clone https://github.com/thanhbinh55/MathForces.git
    cd mathforces
    ```
 
@@ -253,5 +253,6 @@ Project Link: [https://github.com/thanhbinh55/MathForces]([https://github.com/th
 ---
 
 Made with ❤️ in Vietnam
+
 
 
